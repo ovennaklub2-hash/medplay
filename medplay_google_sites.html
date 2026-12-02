@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MedPlay Arcade — คลังเกมการแพทย์</title>
+<style>
+:root{--bg:#f2fbf9;--card:#fff;--ink:#0d2b2b;--mut:#5b7b7a;--pri:#00b8a3;--acc:#ff4d79;--yel:#ffb800;--line:#cfe8e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#071a1b;--card:#0e2a2b;--ink:#e6fbf7;--mut:#8fb5b2;--line:#1d4647;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#071a1b;--card:#0e2a2b;--ink:#e6fbf7;--mut:#8fb5b2;--line:#1d4647;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai","Sarabun",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+header{text-align:center;padding:22px 0 8px}
+h1{margin:0;font-size:clamp(28px,6vw,46px);letter-spacing:-.5px}
+h1 b{color:var(--pri)}h1 i{color:var(--acc);font-style:normal}
+.sub{color:var(--mut);margin:6px 0 0}
+.ecg{width:100%;height:46px;margin-top:10px}
+.ecg path{stroke:var(--pri);stroke-width:2.5;fill:none;stroke-dasharray:600;animation:dash 3s linear infinite}
+@keyframes dash{from{stroke-dashoffset:600}to{stroke-dashoffset:-600}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.st{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.st b{display:block;font-size:26px;color:var(--pri)}.st span{font-size:12px;color:var(--mut)}
+h2{margin:28px 0 10px;font-size:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button,.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+.tabs button.on,.btn{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.btn:hover{filter:brightness(1.08)}.btn.pink{background:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.g{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;transition:.2s;position:relative;overflow:hidden}
+.g:hover{transform:translateY(-4px) rotate(-.5deg);border-color:var(--pri)}
+.g .em{font-size:40px}.g h3{margin:4px 0}.g p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--line);margin-right:4px}
+.stt{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;color:#fff}
+.s-play{background:var(--pri)}.s-dev{background:var(--yel)}.s-idea{background:var(--acc)}
+.like{background:none;border:2px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer;color:var(--ink);font:inherit}
+.like.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.arena{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;text-align:center}
+#stage{position:relative;width:240px;height:240px;margin:10px auto}
+#stage div{position:absolute;border-radius:50%;inset:0;margin:auto}
+#core{width:90px;height:90px;background:var(--acc);display:grid;place-items:center;font-size:38px;cursor:pointer;user-select:none}
+#ring{width:240px;height:240px;border:5px solid var(--pri);opacity:.9}
+#hud{font-weight:700;min-height:28px}
+.form{display:flex;gap:8px;flex-wrap:wrap}
+.form input,.form select{flex:1;min-width:140px;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+footer{text-align:center;color:var(--mut);font-size:12px;margin:30px 0 10px}
+.pulse{animation:pl .8s infinite}@keyframes pl{50%{transform:scale(1.12)}}
+[hidden]{display:none!important}
+.rg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}.rg .btn{font-size:14px}
+#sk path,#sk rect,#sk circle{transition:.4s}
+.op{background:var(--card);color:var(--ink);border-color:var(--line)}.op:hover{border-color:var(--pri)}
+details.tp{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+details.tp summary{cursor:pointer;font-weight:700}details.tp li{margin:5px 0;font-size:14px}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pick a{text-decoration:none;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="game" hidden></div><div id="hub">
+<header>
+  <h1>🩺 Med<b>Play</b> <i>Arcade</i></h1>
+  <p class="sub">คลังรวมเกมการแพทย์ที่จะสร้างในอนาคต — โหวตเกมที่อยากเล่น เสนอไอเดียใหม่ และลองเล่นเดโม่ได้เลย!</p>
+  <svg class="ecg" viewBox="0 0 600 46" preserveAspectRatio="none"><path d="M0 24H150l12-18 14 38 12-20H330l12-18 14 38 12-20H600"/></svg>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<h2>▶ เลือกเกมที่จะเล่น</h2><div class="pick"><button type="button" class="btn" data-open="bone">🦴 Bone Builder</button><button type="button" class="btn pink" data-open="pulse">💓 Heartbeat Rush</button></div><h2>🎮 คลังเกม</h2>
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+
+<h2>💡 เสนอไอเดียเกมใหม่</h2>
+<div class="form">
+  <input id="it" placeholder="ชื่อเกม เช่น ผ่าตัดจิ๋วหมอหมี" maxlength="60">
+  <select id="ig"><option>🏥 จำลอง</option><option>🧩 ปริศนา</option><option>⚡ แอ็กชัน</option><option>🧠 ความรู้</option></select>
+  <button class="btn" id="add">เพิ่มไอเดีย</button>
+</div>
+<div class="grid" id="ideas" style="margin-top:12px"></div>
+
+<h2>📊 ข้อมูลผู้เข้าเล่น</h2>
+<div class="scroll"><table><thead><tr><th>ผู้เล่น</th><th>เข้าชม</th><th>เล่นเกม</th><th>💓 สูงสุด</th><th>🦴 ควิซ/ประกอบ</th><th>โหวต</th><th>ล่าสุด</th></tr></thead><tbody id="rows"><tr><td colspan="7">กำลังโหลด…</td></tr></tbody></table></div>
+</div><footer>ข้อมูลสถิติ โหวต และไอเดียถูกเก็บในเบราว์เซอร์ของอุปกรณ์นี้ (localStorage) สำหรับใช้งานบน Google Sites · MedPlay Arcade</footer>
+</div>
+
+<script>
+const GAMES=[
+ {id:"er",e:"🚑",n:"ER Rush",d:"คัดแยกผู้ป่วยฉุกเฉินให้ทันก่อนเวลาหมด ยิ่งไวคอมโบยิ่งพุ่ง",g:"จำลอง",s:"dev"},
+ {id:"pulse",e:"💓",n:"Heartbeat Rush",d:"แตะตามจังหวะหัวใจให้พอดี ฝึกสมาธิและรีเฟล็กซ์",g:"แอ็กชัน",s:"play",p:1},
+ {id:"derm",e:"🧴",n:"Skin Detective",d:"ไขปริศนาผื่นผิวหนังจากภาพและอาการ ชี้ให้ถูกโรค",g:"ปริศนา",s:"dev"},
+ {id:"pharm",e:"💊",n:"Pharma Mixer",d:"ผสมยาให้ถูกสูตรโดยไม่เกิดปฏิกิริยาอันตราย",g:"ปริศนา",s:"idea"},
+ {id:"bone",e:"🦴",n:"Bone Builder",d:"ประกอบโครงกระดูก 206 ชิ้น + ควิซ + บทเรียนระบบโครงร่างครบทุกหัวข้อ",g:"ความรู้",s:"play",p:1},
+ {id:"dent",e:"🦷",n:"Tooth Defender",d:"ป้องกันฟันจากแบคทีเรียแบบทาวเวอร์ดีเฟนส์",g:"แอ็กชัน",s:"idea"},
+ {id:"brain",e:"🧠",n:"Neuro Maze",d:"นำสัญญาณประสาทผ่านเขาวงกตสมองให้ถึงเป้าหมาย",g:"ปริศนา",s:"idea"},
+ {id:"vet",e:"🐶",n:"Pet Clinic Tycoon",d:"บริหารคลินิกสัตว์เลี้ยงสุดน่ารัก รักษา ขยายสาขา",g:"จำลอง",s:"idea"}
+];
+const ST={play:"เล่นได้แล้ว",dev:"กำลังพัฒนา",idea:"ไอเดีย"};
+let db,uid,me=null,visitors={},ideas={},filter="ทั้งหมด",names={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const now=()=>Date.now();
+const STORAGE_KEY_VISITOR = "medplay_arcade_v1_visitor";
+const STORAGE_KEY_IDEAS = "medplay_arcade_v1_ideas";
+const DEFAULT_IDEAS = [
+  {title: "ผ่าตัดจิ๋วหมอหมี", genre: "🏥 จำลอง", by: "ผู้เล่นตัวอย่าง", at: 1735689600000}
+];
+
+function readLocal(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function writeLocal(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {
+    console.warn("localStorage unavailable:", e);
+  }
+}
+
+function init() {
+  uid = "local-player";
+  names = {[uid]: {name: "คุณ (เครื่องนี้)"}};
+  me = Object.assign(
+    {visits: 0, plays: 0, best: 0, bestQuiz: 0, bestBuild: 0, studied: [], likes: [], byGame: {}, first: now()},
+    readLocal(STORAGE_KEY_VISITOR, {})
+  );
+  me.visits = (me.visits || 0) + 1;
+  me.last = now();
+  visitors = {[uid]: me};
+  ideas = readLocal(STORAGE_KEY_IDEAS, DEFAULT_IDEAS.slice());
+  writeLocal(STORAGE_KEY_VISITOR, me);
+  writeLocal(STORAGE_KEY_IDEAS, ideas);
+  document.querySelectorAll("[data-open]").forEach(btn=>{btn.onclick=()=>openGame(btn.dataset.open)});
+}
+
+function save() {
+  if (!me) return;
+  me.last = now();
+  visitors = {[uid]: me};
+  writeLocal(STORAGE_KEY_VISITOR, me);
+}
+
+async function save(){if(!db||!me)return;try{await db.collection("visitors").doc(uid).set(me)}catch(e){console.error(e)}}
+function votes(id){return Object.values(visitors).filter(v=>(v.likes||[]).includes(id)).length}
+function render(){
+  const v=Object.values(visitors);
+  const bytes=new Blob([JSON.stringify(me),JSON.stringify(ideas)]).size;
+  const docs=v.length+(Array.isArray(ideas)?ideas.length:Object.keys(ideas).length);
+  $("stats").innerHTML=[["👥",v.length,"ผู้เข้าชม"],["👀",v.reduce((a,x)=>a+(x.visits||0),0),"ครั้งที่เข้าชม"],["🎮",v.reduce((a,x)=>a+(x.plays||0),0),"ครั้งที่เล่น"],["🗂️",docs,"รายการข้อมูล"],["💾",(bytes/1024).toFixed(2)+" KB","ปริมาณข้อมูล"]]
+   .map(a=>`<div class="st"><b>${a[0]} ${a[1]}</b><span>${a[2]}</span></div>`).join("");
+  const gs=["ทั้งหมด","เล่นได้แล้ว","กำลังพัฒนา","ไอเดีย"];
+  $("tabs").innerHTML=gs.map(t=>`<button class="${t===filter?"on":""}" data-t="${t}">${t}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{filter=b.dataset.t;render()});
+  $("grid").innerHTML=GAMES.filter(g=>filter==="ทั้งหมด"||ST[g.s]===filter).map(g=>{
+    const liked=me&&(me.likes||[]).includes(g.id);
+    return `<div class="g"><span class="stt s-${g.s}">${ST[g.s]}</span><div class="em ${g.s==="play"?"pulse":""}">${g.e}</div><h3>${g.n}</h3><p>${g.d}</p><span class="tag">${g.g}</span><br><br>${g.p?`<button type="button" class="btn" data-open="${g.id}">▶ เล่นเลย</button> `:""}<button class="like ${liked?"on":""}" data-id="${g.id}">${liked?"❤️":"🤍"} ${votes(g.id)} โหวต</button></div>`}).join("");
+  document.querySelectorAll(".like").forEach(b=>b.onclick=()=>{
+    if(!me)return;const id=b.dataset.id;const i=me.likes.indexOf(id);
+    i>=0?me.likes.splice(i,1):me.likes.push(id);visitors[uid]=me;save();render()});
+  $("ideas").innerHTML=(Array.isArray(ideas)?ideas:Object.values(ideas)).slice().sort((a,b)=>b.at-a.at).map(x=>`<div class="g"><span class="stt s-idea">ไอเดียผู้เล่น</span><div class="em">💡</div><h3>${esc(x.title)}</h3><span class="tag">${esc(x.genre)}</span><p>โดย ${esc((names[x.by]&&names[x.by].name)||"ผู้เล่น")}</p></div>`).join("")||'<p class="sub">ยังไม่มีไอเดีย ลองเสนอเป็นคนแรกเลย!</p>';
+  const rows=Object.entries(visitors).sort((a,b)=>(b[1].plays||0)-(a[1].plays||0));
+  $("rows").innerHTML=rows.length?rows.map(([id,x])=>`<tr><td>${esc((names[id]&&names[id].name)||"ผู้เล่น")}${id===uid?" (คุณ)":""}</td><td>${x.visits||0}</td><td>${x.plays||0}</td><td>${x.best||0}</td><td>${x.bestQuiz||0}/10 · ${x.bestBuild||0}</td><td>${(x.likes||[]).length}</td><td>${x.last?new Date(x.last).toLocaleString("th-TH"):"-"}</td></tr>`).join(""):'<tr><td colspan="7">ยังไม่มีข้อมูล</td></tr>';
+}
+$("add").onclick=()=>{
+  const t=$("it").value.trim();
+  if(!t)return;
+  ideas.unshift({title:t,genre:$("ig").value,by:uid,at:now()});
+  writeLocal(STORAGE_KEY_IDEAS, ideas);
+  $("it").value="";
+  document.querySelectorAll("[data-open]").forEach(btn=>{btn.onclick=()=>openGame(btn.dataset.open)});
+};
+/* mini game */
+let run=false,beat=0,score=0,t0=0,raf,cycle=1100,hit=false;
+function loop(ts){
+  if(!run)return;
+  const el=ts-t0;const p=Math.min(el/cycle,1);
+  $("ring").style.transform=`scale(${1-p*0.625})`;
+  $("ring").style.borderColor=p>.85?"var(--yel)":"var(--pri)";
+  if(el>cycle*1.12){miss();t0=ts}
+  raf=requestAnimationFrame(loop);
+}
+function miss(){beat++;$("hud").textContent=`พลาด! จังหวะที่ ${beat}/10 · คะแนน ${score}`;if(beat>=10)end()}
+function tap(){
+  if(!run)return;
+  const ts=performance.now();const d=Math.abs(1-(ts-t0)/cycle);
+  const pts=d<.06?100:d<.14?60:d<.25?25:0;
+  score+=pts;beat++;
+  $("hud").textContent=(pts>=100?"สมบูรณ์แบบ! 🎯 ":pts>=60?"ดีมาก 👍 ":pts?"พอใช้ ":"พลาด ")+`+${pts} · จังหวะ ${beat}/10 · ${score}`;
+  const c=$("core");c.style.transform="scale(1.25)";setTimeout(()=>c.style.transform="",120);
+  t0=ts;cycle=Math.max(700,cycle-35);
+  if(beat>=10)end();
+}
+async function end(){
+  run=false;cancelAnimationFrame(raf);$("start").textContent="▶ เล่นอีกครั้ง";
+  const hi=me&&score>(me.best||0);
+  $("hud").textContent=`จบเกม! คะแนน ${score}/1000${hi?" 🏆 สถิติใหม่!":""}`;
+  logPlay("pulse","best",score)
+}
+function bindPulse(){$("start").onclick=()=>{run=true;beat=0;score=0;t0=0;cycle=1100;$("hud").textContent="เตรียมตัว… แตะหัวใจเมื่อวงแหวนซ้อนพอดี";cancelAnimationFrame(raf);raf=requestAnimationFrame(ts=>{t0=ts;loop(ts)})};
+$("core").onclick=tap}
+/* ===== Router & shared ===== */
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function stopPulse(){run=false;cancelAnimationFrame(raf)}
+function logPlay(g,key,val){
+  if(!me)return;me.byGame=me.byGame||{};me.byGame[g]=(me.byGame[g]||0)+1;me.plays++;
+  if(val>(me[key]||0))me[key]=val;me.last=now();visitors[uid]=me;save();document.querySelectorAll("[data-open]").forEach(btn=>{btn.onclick=()=>openGame(btn.dataset.open)});
+}
+const MODS={
+ pulse:{t:"💓 Heartbeat Rush",m(b){b.innerHTML=$("t-pulse").innerHTML;bindPulse()}},
+ bone:{t:"🦴 Bone Builder",m:mountBone}
+};
+let activeGame="";
+function openGame(h){
+  if(!MODS[h])return;
+  activeGame=h;
+  try{location.hash=h}catch(e){}
+  route();
+}
+function closeGame(){
+  activeGame="";
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){try{location.hash=""}catch(_){}}
+  route();
+}
+function route(){
+  const h=activeGame||location.hash.slice(1),G=$("game"),H=$("hub");stopPulse();
+  if(MODS[h]){
+    activeGame=h;
+    H.hidden=true;G.hidden=false;
+    G.innerHTML='<button type="button" class="btn" id="back-hub">← กลับคลังเกม</button><h2>'+MODS[h].t+'</h2><div id="gbody"></div>';
+    $("back-hub").onclick=closeGame;
+    MODS[h].m($("gbody"));
+    try{scrollTo(0,0)}catch(e){}
+  }else{
+    activeGame="";
+    H.hidden=false;G.hidden=true;G.innerHTML="";
+  }
+}
+addEventListener("hashchange",route);
+
+/* ===== Bone Builder: ข้อมูลจากสไลด์ Skeletal Anatomy ===== */
+const REG=["🧠 ศีรษะและคอ","🦴 กระดูกสันหลัง","🫁 ทรวงอก","💪 แขนและมือ","🦵 เชิงกราน ขา เท้า"];
+const BN=[
+["Frontal bone",0,"หน้าผาก มี supraorbital margin"],["Parietal bone",0,"หลังคาและด้านข้างกะโหลก"],["Occipital bone",0,"มี foramen magnum ให้ไขสันหลังผ่าน"],["Temporal bone",0,"มี mastoid & styloid process"],["Sphenoid bone",0,"มี sella turcica วางต่อมใต้สมอง"],["Ethmoid bone",0,"มี crista galli และ cribriform plate"],["Maxilla",0,"ขากรรไกรบน มี infraorbital foramen"],["Mandible",0,"ขากรรไกรล่าง เชื่อมข้อต่อ TMJ"],["Zygomatic bone",0,"โหนกแก้ม"],["Vomer",0,"ส่วนหลังล่างของ nasal septum"],["Lacrimal bone",0,"มี nasolacrimal canal ระบายน้ำตา"],["Hyoid bone",0,"กระดูกเดียวที่ไม่เชื่อมข้อกับกระดูกอื่น"],
+["Atlas (C1)",1,"รับกะโหลก เป็น atypical vertebra"],["Axis (C2)",1,"atypical vertebra มี dens"],["Vertebra prominens (C7)",1,"spinous process เป็นตุ่มนูนคลำได้"],["Thoracic vertebra",1,"12 ชิ้น เชื่อมกับซี่โครง"],["Lumbar vertebra",1,"5 ชิ้น รับน้ำหนักตัว"],["Sacrum",1,"เชื่อมกระดูกสะโพก ทำเป็นเข็มขัดเชิงกราน"],["Coccyx",1,"กระดูกก้นกบ"],
+["Sternum",2,"กระดูกอก กลางผนังทรวงอก"],["Manubrium",2,"ส่วนบนของ sternum"],["Xiphoid process",2,"ปลายล่างของ sternum"],["Rib",2,"12 คู่ รูปตัว C"],["Costal cartilage",2,"กระดูกอ่อนเชื่อมซี่โครงกับ sternum"],
+["Clavicle",3,"รูปตัว S เชื่อมแขนกับทรวงอก"],["Scapula",3,"สะบัก"],["Humerus",3,"กระดูกต้นแขน long bone"],["Radius",3,"กระดูกปลายแขนด้านนิ้วหัวแม่มือ"],["Ulna",3,"มี olecranon process"],["Scaphoid",3,"carpal bone แถว proximal"],["Lunate",3,"carpal bone แถว proximal"],["Capitate",3,"carpal bone แถว distal"],["Metacarpal",3,"กระดูกฝ่ามือ 5 ชิ้น"],["Phalanx (hand)",3,"กระดูกนิ้ว proximal-middle-distal"],
+["Ilium",4,"ส่วนของ pelvic bone"],["Ischium",4,"ส่วนของ pelvic bone"],["Pubis",4,"เชื่อมกันที่ pubic symphysis"],["Femur",4,"กระดูกต้นขา ยาวที่สุด"],["Patella",4,"sesamoid bone หน้าข้อเข่า"],["Tibia",4,"กระดูกหน้าแข้ง มี malleolus"],["Fibula",4,"กระดูกน่อง"],["Talus",4,"tarsal ส่วน hind foot"],["Calcaneus",4,"กระดูกส้นเท้า"],["Cuboid",4,"tarsal ส่วน mid foot"]
+];
+const TP=[
+["💪","หน้าที่ของระบบโครงร่าง","ป้องกันอวัยวะ|เก็บไขมัน (triglycerides) ใน yellow bone marrow|สร้างเม็ดเลือด (hematopoiesis) ใน red marrow|เก็บแคลเซียมในรูป hydroxyapatite|เป็นที่ยึดเกาะของกล้ามเนื้อ|รองรับน้ำหนักตัว"],
+["🔬","เนื้อเยื่อกระดูก (Osseous tissue)","Compact bone: หน่วยคือ osteon (Haversian system) มี central canal, lamellae, lacunae, canaliculi|Spongy bone: มี trabeculae และ marrow cavity|Volkmann’s canal เชื่อม central canals กับหลอดเลือดของ periosteum|Periosteum หุ้มด้านนอก, endosteum บุด้านใน|ส่วนของกระดูกยาว: epiphysis, metaphysis, diaphysis"],
+["🧫","เซลล์และเนื้อกระดูก","Osteoprogenitor: เซลล์ต้นกำเนิด เปลี่ยนเป็น osteoblast|Osteoblast: สร้างเนื้อกระดูกใหม่ เมื่อฝังตัวจะเป็น osteocyte|Osteocyte: เซลล์โตเต็มที่ อยู่ใน lacunae ดูแลรักษาเนื้อกระดูก|Osteoclast: สลายกระดูก ปล่อยแคลเซียม ช่วย remodel|Matrix: organic (collagen type I) + inorganic (calcium phosphate/hydroxyapatite) + ground substance"],
+["🌱","การสร้างกระดูก (Ossification)","Intramembranous: จาก mesenchymal cells ใน connective tissue → ossification center → osteoid → trabeculae → compact bone & periosteum (เช่นกระดูกแบนของกะโหลก)|Endochondral: เริ่มจากต้นแบบ hyaline cartilage → chondrocytes โตและตาย → osteoblast สร้าง primary ossification center ที่ diaphysis → marrow cavity → secondary ossification center ที่ epiphysis → เหลือ articular cartilage และ epiphyseal cartilage"],
+["🧩","ชนิดของกระดูกตามรูปร่าง","Long: ยาวมากกว่ากว้าง เช่น humerus, femur|Short: ลูกบาศก์ เช่น carpals, tarsals|Flat: แบน เช่น sternum, กะโหลก, ribs|Irregular: รูปร่างซับซ้อน เช่น vertebrae|Sesamoid: ฝังใน tendon เช่น patella"],
+["🧍","206 ชิ้น: Axial และ Appendicular","Axial: กะโหลก กระดูกหู (malleus, incus, stapes) hyoid สันหลัง ซี่โครง sternum|Appendicular: กระดูกไหล่ (clavicle, scapula) แขน ขา มือ เท้า และ pelvic girdle"],
+["💀","กะโหลกศีรษะ (Skull)","Cranium (neurocranium) 8 ชิ้น: frontal, parietal x2, temporal x2, occipital, sphenoid, ethmoid|Facial bones (viscerocranium) 14 ชิ้น|Sutures: coronal (frontal-parietal), sagittal (parietal-parietal), lambdoid (parietal-occipital), squamous (temporal-parietal)|Pterion: จุดรวมของ frontal, parietal, temporal, sphenoid"],
+["😀","กระดูกใบหน้าและ Hyoid","Maxilla, palatine (hard palate), zygomatic (โหนกแก้ม), nasal, inferior nasal concha, lacrimal, vomer, mandible|Mandible มี condylar process ต่อ temporal ที่ TMJ และ mental foramen|Hyoid รูปตัว U อยู่ใต้ mandible ช่วยกลืนและพูด ไม่เชื่อมข้อกับกระดูกอื่น"],
+["🦴","กระดูกสันหลัง (Vertebral column)","7 cervical + 12 thoracic + 5 lumbar + sacrum + coccyx|ความโค้ง 4 ตำแหน่ง: cervical & lumbar = lordosis, thoracic & sacral = kyphosis|Typical vertebra: body, spinous process, transverse processes, vertebral arch (pedicles & laminae), vertebral foramen, articular facets|C1 atlas และ C2 axis เป็น atypical, C7 มี spinous process ยาว (vertebra prominens), cervical มี transverse foramen"],
+["🫁","ซี่โครงและกระดูกอก","12 คู่ รูปตัว C|Costal cartilage เชื่อมกับ sternum|Sternum: manubrium, body, xiphoid process"],
+["🩻","โรคของกระดูกสันหลัง","Scoliosis: สันหลังคดข้าง รูปตัว C หรือ S ราว 80% ไม่ทราบสาเหตุ (idiopathic)|Spondylosis: กระดูก หมอนรอง ข้อ เส้นเอ็นเสื่อม พบที่คอและเอว มักอายุเกิน 35 ปี|Spondylolysis: pars interarticularis แตก | Spondylolisthesis: กระดูกสันหลังเลื่อนไถลไปข้างหน้า|Spinal stenosis: ช่องไขสันหลังแคบ กดทับ nerve roots เกิดปวดร้าวลงขา (sciatica)|HNP: nucleus pulposus ของหมอนรองกระดูกปลิ้นกดเส้นประสาท"],
+["💪","แขนและมือ","Clavicle รูปตัว S เชื่อม manubrium กับ acromion ของ scapula|Humerus: head, surgical neck, anatomical neck, shaft, epicondyle|Radius: styloid process | Ulna: olecranon process|Carpals 8: ราก distal = trapezium, trapezoid, capitate, hamate; proximal = scaphoid, lunate, triquetrum, pisiform|Metacarpals 5 และ phalanges 14 ต่อมือ"],
+["🦵","เชิงกราน ขา และเท้า","Pelvic bone = ilium + ischium + pubis, สองข้างต่อกันที่ pubic symphysis และต่อ sacrum|Femur: head, neck, shaft, trochanter, epicondyle|Patella เป็น sesamoid bone ใน tendon ของ quadriceps|Tibia: condyle, malleolus | Fibula: head, malleolus|Tarsals 7: talus, calcaneus, navicular, cuboid, 3 cuneiforms|Metatarsals 5 และ phalanges 14 ต่อเท้า"],
+["⚠️","กระดูกหักและกระดูกพรุน","Fracture: กระดูกรับแรงเกินกว่าที่ทนได้ อาจแค่ร้าว (crack) หรือเคลื่อน (displacement) อาการปวด บวม ช้ำ|Osteoporosis (WHO): มวลกระดูก (bone mass) ลดลง และโครงสร้างระดับจุลภาค (microarchitecture) เปลี่ยน เสี่ยงหักมากขึ้น"],
+["🎀","กระดูกอ่อน (Cartilage)","เซลล์: chondroblast, chondrocyte | matrix: เส้นใย collagen II, elastic + proteoglycans|Hyaline: articular surfaces, larynx, trachea, nasal septum, costal cartilage|Elastic: ใบหู (pinna), epiglottis, จมูก|Fibrocartilage: intervertebral discs, meniscus ของเข่า, pubic symphysis"],
+["🔗","ชนิดของข้อต่อ","Fibrous (synarthrosis ขยับไม่ได้): suture, syndesmosis, gomphosis|Cartilaginous (amphiarthrosis ขยับได้น้อย): synchondrosis (hyaline) และ symphysis (fibrocartilage)|Synovial (diarthrosis ขยับได้อิสระ): articular capsule, articular cartilage, synovial membrane, joint cavity + synovial fluid"],
+["🤸","ข้อต่อสำคัญและการเคลื่อนไหว","Shoulder: flexion, extension, rotation, abduction, adduction, circumduction|Elbow: flexion, extension, supination, pronation (humeroulnar, humeroradial, proximal radioulnar)|Wrist: radiocarpal + deviation | Knee: tibiofemoral + patellofemoral|Hip, ankle, finger, toe joints ก็เป็น synovial joints|Frozen shoulder: joint capsule หนาและตึง | Osteoarthritis: กระดูกอ่อนผิวข้อสึก เกิด bone spurs"]
+];
+const QZ=[
+["เซลล์ใดทำหน้าที่สลายกระดูกและปล่อยแคลเซียม","Osteoclast","Osteoblast","Osteocyte","Chondrocyte","Osteoclast สลายเนื้อกระดูกในกระบวนการ remodel"],
+["เซลล์ที่สร้างเนื้อกระดูกใหม่คือ","Osteoblast","Osteoclast","Chondroblast","Osteocyte","Osteoblast สร้าง bone matrix และเมื่อฝังตัวจะกลายเป็น osteocyte"],
+["Osteocyte อาศัยอยู่ในโพรงเล็กที่เรียกว่า","Lacunae","Canaliculi","Trabeculae","Lamellae","Lacunae คือโพรงที่บรรจุ osteocyte"],
+["หน่วยโครงสร้างของ compact bone คือ","Osteon (Haversian system)","Trabecula","Epiphysis","Periosteum","Osteon มี central canal ล้อมด้วย lamellae"],
+["ส่วนอนินทรีย์หลักของ bone matrix คือ","Calcium phosphate (hydroxyapatite)","Collagen type I","Proteoglycan","Elastin","แคลเซียมฟอสเฟตทำให้กระดูกแข็งแรง ส่วน collagen ให้ความยืดหยุ่น"],
+["กระดูกชนิดใดเก็บไขมัน triglycerides","Yellow bone marrow","Red bone marrow","Periosteum","Articular cartilage","Yellow marrow เก็บไขมัน ส่วน red marrow สร้างเม็ดเลือด"],
+["Volkmann’s canal ทำหน้าที่","เชื่อม central canals กับหลอดเลือดของ periosteum","เก็บแคลเซียม","สร้างน้ำไขข้อ","ยึดเอ็นกล้ามเนื้อ","เป็นช่อง perforating ที่พาหลอดเลือดและเส้นประสาท"],
+["Intramembranous ossification เริ่มจากเซลล์ใด","Mesenchymal cells","Chondrocytes","Osteoclasts","Adipocytes","เกิดในกระดูกแบน เช่น กะโหลกศีรษะ"],
+["Endochondral ossification เริ่มจากต้นแบบของ","Hyaline cartilage","Fibrocartilage","Elastic cartilage","Synovial membrane","primary center เกิดที่ diaphysis ก่อน secondary center ที่ epiphysis"],
+["Patella จัดเป็นกระดูกชนิดใด","Sesamoid bone","Flat bone","Short bone","Long bone","ฝังอยู่ใน tendon ของ quadriceps"],
+["กระดูกมนุษย์ผู้ใหญ่มีทั้งหมดกี่ชิ้น","206","186","212","300","แบ่งเป็น axial และ appendicular skeleton"],
+["Cranium (neurocranium) มีกระดูกกี่ชิ้น","8","6","14","12","ส่วน facial bones มี 14 ชิ้น"],
+["Foramen magnum อยู่ที่กระดูกใด","Occipital bone","Sphenoid bone","Temporal bone","Frontal bone","เป็นช่องให้ไขสันหลังผ่าน"],
+["Sella turcica เป็นที่วางของต่อมใด","Pituitary gland","Thyroid gland","Pineal gland","Adrenal gland","อยู่ที่ sphenoid bone"],
+["Suture ที่เชื่อม frontal กับ parietal คือ","Coronal suture","Sagittal suture","Lambdoid suture","Squamous suture","Lambdoid เชื่อม parietal กับ occipital"],
+["Vertebra prominens คือกระดูกชิ้นใด","C7","C1","C2","T1","spinous process ยาวคลำได้ที่ฐานคอ"],
+["ข้อใดเป็นการโค้งแบบ lordosis ของสันหลัง","Cervical และ lumbar","Thoracic และ sacral","Thoracic และ lumbar","Cervical และ sacral","thoracic และ sacral เป็น kyphosis"],
+["กระดูกสันหลังระดับ thoracic มีกี่ชิ้น","12","7","5","9","7 cervical, 12 thoracic, 5 lumbar"],
+["ส่วนของ sternum ไม่รวมข้อใด","Olecranon","Manubrium","Body","Xiphoid process","Olecranon เป็นส่วนของ ulna"],
+["Scoliosis คือภาวะ","กระดูกสันหลังคดไปด้านข้าง","กระดูกสันหลังเลื่อนไถล","ช่องไขสันหลังแคบ","หมอนรองกระดูกปลิ้น","ส่วนใหญ่ราว 80% ไม่ทราบสาเหตุ"],
+["Spinal stenosis มักทำให้เกิดอาการใด","ปวดร้าวลงขา (sciatica)","ตาพร่า","ไอเรื้อรัง","ผื่นผิวหนัง","ช่องแคบกดทับ nerve roots"],
+["Spondylolisthesis หมายถึง","กระดูกสันหลังเลื่อนไปข้างหน้า","กระดูกหักแบบร้าว","ข้อติดแข็ง","กระดูกพรุน","อาจเกิดจาก spondylolysis ที่ pars interarticularis"],
+["กระดูก carpal ใดอยู่ proximal row","Scaphoid","Trapezium","Capitate","Hamate","distal row คือ trapezium, trapezoid, capitate, hamate"],
+["จำนวน phalanges ต่อมือหนึ่งข้างคือ","14","10","12","16","ต่อเท้าก็ 14 เช่นกัน"],
+["Pelvic bone ประกอบด้วยกระดูกใด","Ilium, ischium, pubis","Femur, tibia, fibula","Sacrum, coccyx, ilium","Scapula, clavicle, ilium","สองข้างต่อกันที่ pubic symphysis"],
+["Tarsal bones มีกี่ชิ้น","7","5","8","14","carpals มี 8 ชิ้น"],
+["กระดูกอ่อนที่พบใน intervertebral discs คือ","Fibrocartilage","Hyaline cartilage","Elastic cartilage","Articular cartilage","พบที่ meniscus และ pubic symphysis ด้วย"],
+["Epiglottis ประกอบด้วยกระดูกอ่อนชนิด","Elastic cartilage","Hyaline cartilage","Fibrocartilage","กระดูกแข็ง","ใบหูและจมูกก็เป็น elastic cartilage"],
+["Suture ของกะโหลกจัดเป็นข้อต่อชนิด","Fibrous joint","Synovial joint","Symphysis","Synchondrosis","เป็น synarthrosis ขยับไม่ได้"],
+["Pubic symphysis เป็นข้อต่อชนิด","Symphysis (fibrocartilage)","Suture","Gomphosis","Synovial joint","secondary cartilaginous joint"],
+["ส่วนใดของ synovial joint ผลิตน้ำไขข้อ","Synovial membrane","Articular cartilage","Joint capsule","Periosteum","น้ำไขข้ออยู่ใน joint cavity"],
+["การหมุนฝ่ามือคว่ำลง (pronation) เกิดที่ข้อใดเป็นหลัก","Elbow (radioulnar)","Knee","Hip","Ankle","elbow เคลื่อนไหวได้แก่ flexion, extension, supination, pronation"],
+["Frozen shoulder เกิดจาก","Joint capsule หนาและตึง","กระดูกหัก","เนื้องอก","เลือดออกในข้อ","ทำให้ไหล่ขยับได้น้อยและปวด"],
+["ตามนิยาม WHO โรคกระดูกพรุนคือ","มวลกระดูกลดลงและโครงสร้างจุลภาคเปลี่ยน","กระดูกร้าว","กระดูกคด","ข้อติด","ทำให้เสี่ยงกระดูกหักมากขึ้น"]
+];
+function mountBone(b){
+  b.innerHTML=`<div class="tabs" id="bt"><button data-n="0" class="on">🧩 ประกอบโครงกระดูก</button><button data-n="1">❓ ควิซ</button><button data-n="2">📖 บทเรียนครบทุกหัวข้อ</button></div><div id="bp"></div>`;
+  const tabs=[...b.querySelectorAll("#bt button")],P=$("bp");
+  tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.toggle("on",x===t));[build,quiz,study][t.dataset.n]()});
+  build();
+  function build(){
+    let pool=sh(BN),i=0,score=0,streak=0;const tot=REG.map((_,r)=>BN.filter(x=>x[1]===r).length),cnt=REG.map(()=>0);
+    P.innerHTML=`<div class="arena"><svg id="sk" viewBox="0 0 160 300" width="170" height="320">${skel()}</svg><div id="bq"></div><div class="rg" id="rg">${REG.map((r,k)=>`<button class="btn" data-r="${k}">${r}</button>`).join("")}</div><div id="bf" class="sub"></div></div>`;
+    const upd=()=>REG.forEach((_,r)=>$("g"+r).style.opacity=.12+.88*cnt[r]/tot[r]);
+    const nxt=()=>{$("bq").innerHTML=i<pool.length?`<h3>กระดูกชิ้นนี้อยู่ส่วนไหน?<br><b style="color:var(--acc);font-size:26px">${pool[i][0]}</b></h3><div class="sub">${i+1}/${pool.length} · คะแนน ${score}</div>`:`<h3>🎉 ประกอบโครงกระดูกสมบูรณ์! ${score} คะแนน</h3><button class="btn pink" id="again">เล่นอีกครั้ง</button>`;
+      if(i>=pool.length){logPlay("bone","bestBuild",score);$("again").onclick=build}};
+    upd();nxt();
+    $("rg").onclick=e=>{const k=e.target.dataset.r;if(k==null||i>=pool.length)return;const x=pool[i];
+      if(+k===x[1]){streak++;score+=10+Math.min(streak,5)*2;cnt[x[1]]++;$("bf").textContent="ถูกต้อง! "+x[2];upd()}
+      else{streak=0;$("bf").textContent="ยังไม่ใช่ — "+x[0]+" อยู่ที่ "+REG[x[1]]+" ("+x[2]+")"}
+      i++;nxt()};
+  }
+  function skel(){let s='<g id="g0"><circle cx="80" cy="26" r="20"/><path d="M68 44v10h24V44"/></g><g id="g1">';
+    for(let k=0;k<12;k++)s+=`<rect x="75" y="${56+k*8}" width="10" height="6" rx="2"/>`;
+    s+='<path d="M72 154h16l-4 24h-8z"/></g><g id="g2"><rect x="77" y="62" width="6" height="36"/>';
+    for(let k=0;k<5;k++){const y=64+k*8;s+=`<path d="M77 ${y}Q42 ${y+4} 50 ${y+32}M83 ${y}Q118 ${y+4} 110 ${y+32}" fill="none"/>`}
+    s+='</g><g id="g3" fill="none"><path d="M78 60L42 64M82 60L118 64M42 64L30 120L22 175M118 64L130 120L138 175"/><circle cx="21" cy="182" r="6"/><circle cx="139" cy="182" r="6"/></g><g id="g4" fill="none"><path d="M54 164h52l6 24-32 12-32-12zM62 196L58 248L56 296M98 196L102 248L104 296"/></g>';
+    return `<g fill="var(--ink)" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${s}</g>`}
+  function quiz(){
+    const q=sh(QZ).slice(0,10);let i=0,sc=0;
+    const show=()=>{if(i>=q.length){P.innerHTML=`<div class="arena"><h3>จบควิซ! ได้ ${sc}/10 ${sc>=8?"🏆":sc>=5?"👍":"📖 ลองอ่านบทเรียนอีกรอบ"}</h3><button class="btn pink" id="qa">เล่นอีกครั้ง</button></div>`;logPlay("bone","bestQuiz",sc);$("qa").onclick=quiz;return}
+      const x=q[i],o=sh([x[1],x[2],x[3],x[4]]);
+      P.innerHTML=`<div class="arena"><div class="sub">ข้อ ${i+1}/10 · คะแนน ${sc}</div><h3>${x[0]}</h3><div class="rg">${o.map(t=>`<button class="btn op">${t}</button>`).join("")}</div><div id="qf" class="sub"></div></div>`;
+      P.querySelectorAll(".op").forEach(bt=>bt.onclick=()=>{const ok=bt.textContent===x[1];if(ok)sc++;
+        P.querySelectorAll(".op").forEach(z=>{z.disabled=true;z.style.opacity=z.textContent===x[1]?1:.4});
+        $("qf").innerHTML=(ok?"✅ ถูกต้อง! ":"❌ คำตอบคือ "+x[1]+" — ")+x[5]+'<br><br><button class="btn" id="nx">ข้อต่อไป</button>';$("nx").onclick=()=>{i++;show()}})};
+    show();
+  }
+  function study(){
+    const rd=new Set(me&&me.studied||[]);
+    P.innerHTML=`<div class="sub" id="sc">สรุปจากสไลด์ Skeletal Anatomy — อ่านแล้ว <b>${rd.size}</b>/${TP.length} หัวข้อ</div>`+TP.map((t,k)=>`<details class="tp" data-k="${k}"><summary>${t[0]} ${t[1]}</summary><ul>${t[2].split("|").map(l=>`<li>${l}</li>`).join("")}</ul></details>`).join("");
+    P.querySelectorAll("details").forEach(d=>d.ontoggle=()=>{if(!d.open||!me)return;const k=+d.dataset.k;me.studied=me.studied||[];
+      if(!me.studied.includes(k)){me.studied.push(k);visitors[uid]=me;save();$("sc").innerHTML=`สรุปจากสไลด์ Skeletal Anatomy — อ่านแล้ว <b>${me.studied.length}</b>/${TP.length} หัวข้อ`}});
+  }
+}
+
+init();route();
+</script>
+<template id="t-pulse"><div class="arena">
+  <div id="hud">กดปุ่มเริ่ม แล้วแตะหัวใจตอนวงแหวนซ้อนพอดี! (10 จังหวะ)</div>
+  <div id="stage"><div id="ring"></div><div id="core">❤️</div></div>
+  <button class="btn pink" id="start">▶ เริ่มเล่น</button>
+</div>
+
+</template></body>
+</html>
